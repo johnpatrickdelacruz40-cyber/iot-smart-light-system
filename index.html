@@ -25,7 +25,6 @@
             overflow-x: hidden; position: relative; transition: background 0.8s;
         }
 
-        /* Ambient Animated Background */
         .bg-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: float 10s infinite alternate ease-in-out; z-index: 0; transition: 0.8s; }
         .orb-1 { width: 300px; height: 300px; background: var(--red); top: -50px; left: -100px; }
         .orb-2 { width: 250px; height: 250px; background: var(--gold); bottom: -50px; right: -50px; animation-delay: -5s; }
@@ -49,7 +48,6 @@
 
         #date { font-size: 0.85rem; color: #888; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 3px; font-weight: 700; }
         
-        /* Power Orb */
         .btn-container { position: relative; margin: 0 auto 30px auto; width: 130px; height: 130px; }
         .power-btn { 
             width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--border); 
@@ -60,7 +58,6 @@
         .power-btn.active { background: var(--red); border-color: var(--red); box-shadow: 0 0 40px rgba(211, 47, 47, 0.5); }
         .power-btn.active svg { stroke: white; }
 
-        /* Schedules UI (Enhanced Font) */
         .sched-section { text-align: left; border-top: 1px solid var(--border); padding-top: 25px; }
         .sched-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .sched-title { color: var(--gold); font-size: 1.1rem; font-weight: 900; letter-spacing: 1px; margin: 0; }
@@ -68,21 +65,29 @@
         
         .sched-item { background: rgba(0,0,0,0.4); border-left: 4px solid var(--gold); border-radius: 12px; padding: 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .sched-times { font-family: 'Rajdhani', sans-serif; font-weight: 700; color: white; }
-        .sched-times div { font-size: 1.4rem; line-height: 1.2; } /* MUCH BIGGER FONT */
+        .sched-times div { font-size: 1.4rem; line-height: 1.2; } 
         .sched-times span { color: var(--gold); font-size: 0.9rem; margin-right: 10px; }
         .sched-days { color: #888; font-size: 0.85rem; margin-top: 8px; font-family: 'Montserrat'; font-weight: 600; }
 
         .del-btn { background: rgba(211, 47, 47, 0.1); color: var(--red); border: 1px solid var(--red); width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
 
-        /* Day Selector Form */
-        #addForm { display: none; background: #000; border: 2px solid var(--gold); padding: 20px; border-radius: 15px; margin-bottom: 20px; }
-        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        input[type="time"] { background: #111; border: 1px solid #333; color: var(--gold); padding: 10px; border-radius: 8px; font-family: 'Rajdhani'; font-size: 1.2rem; outline: none; }
+        /* --- IMPROVED FORM UI --- */
+        #addForm { display: none; background: #000; border: 2px solid var(--gold); padding: 25px 20px; border-radius: 20px; margin-bottom: 20px; }
+        .form-label { color: #aaa; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 10px; display: block; }
         
-        .days-row { display: flex; justify-content: space-between; margin: 15px 0; }
+        .time-input-group { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { background: #111; border: 1px solid #333; color: var(--gold); padding: 12px; border-radius: 8px; font-family: 'Rajdhani'; font-size: 1.5rem; outline: none; width: 100px; text-align: center; font-weight: 700; }
+        
+        /* AM/PM Toggle */
+        .ampm-toggle { display: flex; background: #111; border-radius: 8px; border: 1px solid #333; overflow: hidden; }
+        .ampm-btn { border: none; background: transparent; color: #555; padding: 10px 15px; cursor: pointer; font-weight: 700; font-family: 'Montserrat'; transition: 0.3s; }
+        .ampm-btn.active { background: var(--gold); color: black; }
+
+        .days-row { display: flex; justify-content: space-between; margin: 20px 0; }
         .day-btn { width: 35px; height: 35px; border-radius: 50%; background: #111; border: 1px solid #333; color: white; cursor: pointer; font-family: 'Rajdhani'; font-weight: 700; }
         .day-btn.active { background: var(--gold); color: black; border-color: var(--gold); }
-        .save-btn { width: 100%; background: var(--red); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 900; cursor: pointer; letter-spacing: 2px; }
+        
+        .save-btn { width: 100%; background: var(--red); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 900; cursor: pointer; letter-spacing: 2px; font-size: 1rem; }
     </style>
 </head>
 <body>
@@ -110,15 +115,32 @@
         </div>
         
         <div id="addForm">
-            <div class="row"><label>ON</label><input type="time" id="newOnTime"></div>
-            <div class="row"><label>OFF</label><input type="time" id="newOffTime"></div>
+            <span class="form-label">System Start (ON)</span>
+            <div class="time-input-group">
+                <input type="text" id="onTimeInput" placeholder="00:00">
+                <div class="ampm-toggle">
+                    <button class="ampm-btn active" id="onAM" onclick="setAMPM('on', 'AM')">AM</button>
+                    <button class="ampm-btn" id="onPM" onclick="setAMPM('on', 'PM')">PM</button>
+                </div>
+            </div>
+
+            <span class="form-label">System Stop (OFF)</span>
+            <div class="time-input-group">
+                <input type="text" id="offTimeInput" placeholder="00:00">
+                <div class="ampm-toggle">
+                    <button class="ampm-btn active" id="offAM" onclick="setAMPM('off', 'AM')">AM</button>
+                    <button class="ampm-btn" id="offPM" onclick="setAMPM('off', 'PM')">PM</button>
+                </div>
+            </div>
+
             <div class="days-row">
                 <button class="day-btn" data-day="1">M</button><button class="day-btn" data-day="2">T</button><button class="day-btn" data-day="3">W</button>
                 <button class="day-btn" data-day="4">T</button><button class="day-btn" data-day="5">F</button><button class="day-btn" data-day="6">S</button>
                 <button class="day-btn" data-day="0">S</button>
             </div>
-            <button id="saveSchedBtn" class="save-btn">SAVE TASK</button>
+            <button id="saveSchedBtn" class="save-btn">DEPLOY TASK</button>
         </div>
+
         <div id="scheduleList"></div>
     </div>
 </div>
@@ -138,6 +160,8 @@
     
     let currentLightState = false; 
     let activeSchedules = {};
+    let onAMPM = "AM";
+    let offAMPM = "AM";
 
     db.ref('/home').on('value', (snapshot) => {
         const data = snapshot.val();
@@ -151,13 +175,32 @@
         renderSchedules();
     });
 
+    function setAMPM(type, val) {
+        if(type === 'on') {
+            onAMPM = val;
+            document.getElementById('onAM').classList.toggle('active', val === 'AM');
+            document.getElementById('onPM').classList.toggle('active', val === 'PM');
+        } else {
+            offAMPM = val;
+            document.getElementById('offAM').classList.toggle('active', val === 'AM');
+            document.getElementById('offPM').classList.toggle('active', val === 'PM');
+        }
+    }
+
+    function convertTo24Hour(timeStr, ampm) {
+        let [hours, minutes] = timeStr.split(':');
+        hours = parseInt(hours);
+        if (ampm === "PM" && hours < 12) hours += 12;
+        if (ampm === "AM" && hours === 12) hours = 0;
+        return hours.toString().padStart(2, '0') + ":" + minutes;
+    }
+
     function toggleLight(state) { db.ref('/home').update({ lightState: state }); }
     document.getElementById('pwrBtn').onclick = () => toggleLight(!currentLightState);
     document.getElementById('toggleFormBtn').onclick = () => { const f = document.getElementById('addForm'); f.style.display = f.style.display === 'block' ? 'none' : 'block'; };
     document.querySelectorAll('.day-btn').forEach(btn => btn.onclick = function() { this.classList.toggle('active'); });
 
     function formatTo12Hour(time24) {
-        if(!time24) return "";
         let [h, m] = time24.split(':');
         h = parseInt(h);
         let ampm = h >= 12 ? 'PM' : 'AM';
@@ -166,13 +209,21 @@
     }
 
     document.getElementById('saveSchedBtn').onclick = () => {
-        const onT = document.getElementById('newOnTime').value;
-        const offT = document.getElementById('newOffTime').value;
-        let days = []; document.querySelectorAll('.day-btn.active').forEach(b => days.push(parseInt(b.dataset.day)));
-        if(onT && offT) {
-            db.ref('/home/schedules').push({ onTime: onT, offTime: offT, days: days });
-            document.getElementById('addForm').style.display = 'none';
+        const onRaw = document.getElementById('onTimeInput').value;
+        const offRaw = document.getElementById('offTimeInput').value;
+        
+        if(!onRaw.includes(':') || !offRaw.includes(':')) {
+            alert("Please use HH:MM format (e.g., 03:30)");
+            return;
         }
+
+        const on24 = convertTo24Hour(onRaw, onAMPM);
+        const off24 = convertTo24Hour(offRaw, offAMPM);
+        
+        let days = []; document.querySelectorAll('.day-btn.active').forEach(b => days.push(parseInt(b.dataset.day)));
+        
+        db.ref('/home/schedules').push({ onTime: on24, offTime: off24, days: days });
+        document.getElementById('addForm').style.display = 'none';
     };
 
     window.deleteSchedule = (key) => db.ref('/home/schedules/' + key).remove();
