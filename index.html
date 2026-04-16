@@ -71,14 +71,12 @@
 
         .del-btn { background: rgba(211, 47, 47, 0.1); color: var(--red); border: 1px solid var(--red); width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
 
-        /* --- IMPROVED FORM UI --- */
         #addForm { display: none; background: #000; border: 2px solid var(--gold); padding: 25px 20px; border-radius: 20px; margin-bottom: 20px; }
         .form-label { color: #aaa; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 10px; display: block; }
         
         .time-input-group { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-        input[type="text"] { background: #111; border: 1px solid #333; color: var(--gold); padding: 12px; border-radius: 8px; font-family: 'Rajdhani'; font-size: 1.5rem; outline: none; width: 100px; text-align: center; font-weight: 700; }
+        input[type="tel"] { background: #111; border: 1px solid #333; color: var(--gold); padding: 12px; border-radius: 8px; font-family: 'Rajdhani'; font-size: 1.8rem; outline: none; width: 110px; text-align: center; font-weight: 700; }
         
-        /* AM/PM Toggle */
         .ampm-toggle { display: flex; background: #111; border-radius: 8px; border: 1px solid #333; overflow: hidden; }
         .ampm-btn { border: none; background: transparent; color: #555; padding: 10px 15px; cursor: pointer; font-weight: 700; font-family: 'Montserrat'; transition: 0.3s; }
         .ampm-btn.active { background: var(--gold); color: black; }
@@ -117,7 +115,7 @@
         <div id="addForm">
             <span class="form-label">System Start (ON)</span>
             <div class="time-input-group">
-                <input type="text" id="onTimeInput" placeholder="00:00">
+                <input type="tel" id="onTimeInput" placeholder="HH:MM" maxlength="5">
                 <div class="ampm-toggle">
                     <button class="ampm-btn active" id="onAM" onclick="setAMPM('on', 'AM')">AM</button>
                     <button class="ampm-btn" id="onPM" onclick="setAMPM('on', 'PM')">PM</button>
@@ -126,7 +124,7 @@
 
             <span class="form-label">System Stop (OFF)</span>
             <div class="time-input-group">
-                <input type="text" id="offTimeInput" placeholder="00:00">
+                <input type="tel" id="offTimeInput" placeholder="HH:MM" maxlength="5">
                 <div class="ampm-toggle">
                     <button class="ampm-btn active" id="offAM" onclick="setAMPM('off', 'AM')">AM</button>
                     <button class="ampm-btn" id="offPM" onclick="setAMPM('off', 'PM')">PM</button>
@@ -163,6 +161,19 @@
     let onAMPM = "AM";
     let offAMPM = "AM";
 
+    // --- AUTO-FORMAT LOGIC (NO MORE TYPING :) ---
+    const formatInput = (e) => {
+        let val = e.target.value.replace(/\D/g, ''); // Remove non-digits
+        if (val.length >= 3) {
+            val = val.slice(0, 2) + ':' + val.slice(2, 4);
+        }
+        e.target.value = val;
+    };
+
+    document.getElementById('onTimeInput').addEventListener('input', formatInput);
+    document.getElementById('offTimeInput').addEventListener('input', formatInput);
+
+    // --- FIREBASE SYNC ---
     db.ref('/home').on('value', (snapshot) => {
         const data = snapshot.val();
         if(!data) return;
@@ -192,7 +203,7 @@
         hours = parseInt(hours);
         if (ampm === "PM" && hours < 12) hours += 12;
         if (ampm === "AM" && hours === 12) hours = 0;
-        return hours.toString().padStart(2, '0') + ":" + minutes;
+        return hours.toString().padStart(2, '0') + ":" + (minutes || "00");
     }
 
     function toggleLight(state) { db.ref('/home').update({ lightState: state }); }
@@ -213,17 +224,18 @@
         const offRaw = document.getElementById('offTimeInput').value;
         
         if(!onRaw.includes(':') || !offRaw.includes(':')) {
-            alert("Please use HH:MM format (e.g., 03:30)");
+            alert("Just type 4 digits, I'll handle the rest!");
             return;
         }
 
         const on24 = convertTo24Hour(onRaw, onAMPM);
         const off24 = convertTo24Hour(offRaw, offAMPM);
-        
         let days = []; document.querySelectorAll('.day-btn.active').forEach(b => days.push(parseInt(b.dataset.day)));
         
         db.ref('/home/schedules').push({ onTime: on24, offTime: off24, days: days });
         document.getElementById('addForm').style.display = 'none';
+        document.getElementById('onTimeInput').value = "";
+        document.getElementById('offTimeInput').value = "";
     };
 
     window.deleteSchedule = (key) => db.ref('/home/schedules/' + key).remove();
